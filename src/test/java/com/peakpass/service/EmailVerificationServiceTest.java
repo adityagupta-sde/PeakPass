@@ -64,10 +64,10 @@ class EmailVerificationServiceTest {
     }
 
     @Test
-    void sendOtp_failsCleanlyWhenSmtpUnconfigured() {
+    void sendOtp_failsCleanlyWhenEmailSenderUnconfigured() {
         User user = sampleUnverifiedUser(7L);
         when(userRepository.findById(7L)).thenReturn(Optional.of(user));
-        doThrow(new MailConfigurationException("Missing MAIL_HOST")).when(emailSender).assertConfigured();
+        doThrow(new MailConfigurationException("Missing BREVO_API_KEY")).when(emailSender).assertConfigured();
 
         assertThrows(MailConfigurationException.class, () -> service.sendOtp(7L));
         verify(tokenRepository, never()).save(any());
