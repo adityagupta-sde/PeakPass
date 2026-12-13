@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="pkGrad" x1="6" y1="10" x2="58" y2="54" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#7C3AED"/>
+      <stop offset="55%" stop-color="#8B5CF6"/>
+      <stop offset="100%" stop-color="#C026D3"/>
+    </linearGradient>
+  </defs>
+  <path d="M8 15C8 11.6863 10.6863 9 14 9H50C53.3137 9 56 11.6863 56 15V24.5C52.6863 24.5 50 27.1863 50 30.5C50 33.8137 52.6863 36.5 56 36.5V49C56 52.3137 53.3137 55 50 55H14C10.6863 55 8 52.3137 8 49V36.5C11.3137 36.5 14 33.8137 14 30.5C14 27.1863 11.3137 24.5 8 24.5V15Z" fill="url(#pkGrad)"/>
+  <line x1="18" y1="18" x2="46" y2="18" stroke="rgba(246,244,239,0.45)" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="4 4"/>
+  <path d="M19 42.5L28 24.5L35 35.5L39.8 29.5L45 42.5H19Z" fill="#F6F4EF"/>
+</svg>

@@ -1,0 +1,35 @@
+# Compiled output
+/dist
+/tmp
+/out-tsc
+/bazel-out
+
+# Node
+/node_modules
+npm-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# IDEs and editors
+.idea/
+*.iml
+.vscode/
+.history/
+
+# Environment & secrets
+.env
+.env.*
+!.env.example
+
+# Angular & test caches
+/.angular/cache
+.sass-cache/
+/connect.lock
+/coverage
+testem.log
+/typings
+__screenshots__/
+
+# System files
+.DS_Store
+Thumbs.db

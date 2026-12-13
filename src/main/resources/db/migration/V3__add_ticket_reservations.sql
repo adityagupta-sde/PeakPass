@@ -1,0 +1,35 @@
+CREATE TABLE ticket_reservations (
+    id BIGINT NOT NULL AUTO_INCREMENT,
+    reservation_id VARCHAR(64) NOT NULL,
+    idempotency_key VARCHAR(128) NULL,
+    user_id BIGINT NOT NULL,
+    event_id BIGINT NOT NULL,
+    ticket_type_id BIGINT NOT NULL,
+    event_inventory_id BIGINT NOT NULL,
+    booking_id BIGINT NULL,
+    quantity INT NOT NULL,
+    unit_price DECIMAL(10, 2) NOT NULL,
+    total_amount DECIMAL(12, 2) NOT NULL,
+    status VARCHAR(30) NOT NULL,
+    inventory_released BOOLEAN NOT NULL DEFAULT FALSE,
+    expires_at TIMESTAMP(6) NOT NULL,
+    created_at TIMESTAMP(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
+    updated_at TIMESTAMP(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6) ON UPDATE CURRENT_TIMESTAMP(6),
+    PRIMARY KEY (id),
+    CONSTRAINT uk_ticket_reservations_reservation_id UNIQUE (reservation_id),
+    CONSTRAINT uk_ticket_reservations_booking_id UNIQUE (booking_id),
+    CONSTRAINT uk_ticket_reservations_user_idempotency UNIQUE (user_id, idempotency_key),
+    CONSTRAINT fk_ticket_reservations_user FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE RESTRICT,
+    CONSTRAINT fk_ticket_reservations_event FOREIGN KEY (event_id) REFERENCES events (id) ON DELETE RESTRICT,
+    CONSTRAINT fk_ticket_reservations_ticket_type FOREIGN KEY (ticket_type_id) REFERENCES ticket_types (id) ON DELETE RESTRICT,
+    CONSTRAINT fk_ticket_reservations_inventory FOREIGN KEY (event_inventory_id) REFERENCES event_inventory (id) ON DELETE RESTRICT,
+    CONSTRAINT fk_ticket_reservations_booking FOREIGN KEY (booking_id) REFERENCES bookings (id) ON DELETE RESTRICT,
+    CONSTRAINT chk_ticket_reservations_quantity CHECK (quantity > 0),
+    INDEX idx_ticket_reservations_status_expires (status, expires_at),
+    INDEX idx_ticket_reservations_event_ticket_status (event_id, ticket_type_id, status),
+    INDEX idx_ticket_reservations_user_id (user_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+ALTER TABLE bookings
+    ADD COLUMN reservation_id VARCHAR(64) NULL,
+    ADD CONSTRAINT uk_bookings_reservation_id UNIQUE (reservation_id);
