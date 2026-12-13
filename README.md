@@ -67,7 +67,3 @@ PeakPass/
 ├── docker-compose.yml
 └── Dockerfile
 ```
-
-## Author
-
-[Your Name](https://github.com/your-username)
