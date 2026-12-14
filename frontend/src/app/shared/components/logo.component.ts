@@ -42,10 +42,7 @@ import { Component, input } from '@angular/core';
       color: var(--text);
     }
     .wordmark-pass {
-      background: linear-gradient(135deg, #a78bfa 0%, #e879f9 100%);
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
+      color: var(--accent);
     }
   `]
 })

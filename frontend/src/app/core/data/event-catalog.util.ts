@@ -15,14 +15,11 @@ const NO_IMAGE_PLACEHOLDER =
   'data:image/svg+xml;utf8,' +
   encodeURIComponent(
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450">` +
-      `<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">` +
-      `<stop offset="0%" stop-color="#171724"/><stop offset="100%" stop-color="#221936"/>` +
-      `</linearGradient></defs>` +
-      `<rect width="800" height="450" fill="url(#g)"/>` +
-      `<rect x="330" y="165" width="140" height="96" rx="12" fill="none" stroke="#6d5cae" stroke-width="4" opacity="0.7"/>` +
-      `<circle cx="368" cy="198" r="10" fill="#a78bfa" opacity="0.75"/>` +
-      `<path d="M342 246 L382 212 L410 234 L430 218 L458 246" fill="none" stroke="#a78bfa" stroke-width="4" opacity="0.75"/>` +
-      `<text x="400" y="294" text-anchor="middle" font-family="Arial,sans-serif" font-size="18" fill="#9ca3af">PeakPass Event</text>` +
+      `<rect width="800" height="450" fill="#1A1C20"/>` +
+      `<rect x="330" y="165" width="140" height="96" rx="8" fill="none" stroke="#303238" stroke-width="4"/>` +
+      `<circle cx="368" cy="198" r="10" fill="#A1A1AA" opacity="0.7"/>` +
+      `<path d="M342 246 L382 212 L410 234 L430 218 L458 246" fill="none" stroke="#A1A1AA" stroke-width="4" opacity="0.7"/>` +
+      `<text x="400" y="294" text-anchor="middle" font-family="Arial,sans-serif" font-size="18" fill="#A1A1AA">PeakPass Event</text>` +
     `</svg>`
   );
 

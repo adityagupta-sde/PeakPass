@@ -426,20 +426,20 @@ import { extractErrorMessage } from '../../core/utils/error.util';
       flex-wrap: wrap;
     }
     .tab-btn {
-      padding: 0.5rem 1.05rem;
-      border: 1px solid var(--border-strong);
+      padding: 0.48rem 1rem;
+      border: 1px solid var(--border);
       background: var(--surface);
       color: var(--text-secondary);
       font-family: var(--font-sans);
       font-weight: 600;
       font-size: 0.85rem;
       cursor: pointer;
-      border-radius: 8px;
+      border-radius: 6px;
     }
     .tab-btn.active {
-      background: var(--accent-gradient);
-      color: #fff;
-      border-color: transparent;
+      background: var(--accent);
+      color: var(--on-accent);
+      border-color: var(--accent);
     }
     .event-stack { display: flex; flex-direction: column; gap: 1rem; }
     .host-event-card { padding: 1.35rem; }
@@ -507,7 +507,7 @@ import { extractErrorMessage } from '../../core/utils/error.util';
     .field input, .field select, .field textarea, .filter-bar select {
       width: 100%;
       padding: 0.65rem 0.85rem;
-      background: var(--bg-elevated);
+      background: var(--input-bg);
       border: 1px solid var(--border-strong);
       border-radius: 8px;
       color: var(--text);
@@ -523,7 +523,7 @@ import { extractErrorMessage } from '../../core/utils/error.util';
     }
     .tier-form-row input {
       padding: 0.55rem 0.75rem;
-      background: var(--bg-elevated);
+      background: var(--input-bg);
       border: 1px solid var(--border-strong);
       border-radius: 8px;
       color: var(--text);
@@ -534,7 +534,7 @@ import { extractErrorMessage } from '../../core/utils/error.util';
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(5, 5, 10, 0.78);
+      background: var(--overlay-bg);
       display: flex;
       align-items: center;
       justify-content: center;

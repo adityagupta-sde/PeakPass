@@ -346,7 +346,7 @@ import { extractErrorMessage } from '../../core/utils/error.util';
     .banner-scrim {
       position: absolute;
       inset: 0;
-      background: linear-gradient(to top, rgba(23, 23, 34, 0.95) 0%, rgba(23, 23, 34, 0.25) 60%, transparent 100%);
+      background: linear-gradient(to top, rgba(17, 18, 20, 0.92) 0%, rgba(17, 18, 20, 0.25) 60%, transparent 100%);
     }
     .banner-content {
       padding: 1.5rem 2rem 1.85rem;
@@ -408,8 +408,8 @@ import { extractErrorMessage } from '../../core/utils/error.util';
       background: var(--surface-hover);
     }
     .tier-row.selected {
-      border-color: var(--accent-bright);
-      background: rgba(124, 58, 237, 0.14);
+      border-color: var(--accent);
+      background: var(--surface-hover);
     }
     .tier-row.sold-out {
       opacity: 0.5;
@@ -439,7 +439,7 @@ import { extractErrorMessage } from '../../core/utils/error.util';
       margin-top: 0.15rem;
     }
     .held-chip {
-      color: #fbbf24;
+      color: var(--warn-text);
     }
     .avail-chip {
       color: var(--text);
@@ -467,10 +467,10 @@ import { extractErrorMessage } from '../../core/utils/error.util';
       color: var(--muted);
     }
     .held-highlight {
-      color: #fbbf24;
+      color: var(--warn-text);
     }
     .avail-highlight {
-      color: #34d399;
+      color: var(--ok-text);
     }
     .avail-status-msg {
       margin: 0.65rem 0 0;
@@ -490,8 +490,8 @@ import { extractErrorMessage } from '../../core/utils/error.util';
       margin-top: 0.65rem;
     }
     .wait-banner {
-      border-color: rgba(124, 58, 237, 0.45);
-      background: rgba(124, 58, 237, 0.1);
+      border-color: var(--border-strong);
+      background: var(--bg-elevated);
       color: var(--text);
     }
     .tier-price {

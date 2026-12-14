@@ -340,7 +340,7 @@ export class BookingFlowComponent implements OnInit, OnDestroy {
       config: {
         display: buildRazorpayDisplayConfig(platform, isRazorpayTestKey(order.razorpayKeyId))
       },
-      theme: { color: '#7C3AED' },
+      theme: { color: '#E34B45' },
       modal: {
         ondismiss: () => {
           this.zone.run(() => {

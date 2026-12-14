@@ -2,6 +2,7 @@ import { Component, ElementRef, HostListener, OnDestroy, effect, inject, signal 
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { AdminService } from '../../core/services/admin.service';
 import { AuthService } from '../../core/services/auth.service';
+import { ThemeService } from '../../core/services/theme.service';
 import { LogoComponent } from './logo.component';
 
 @Component({
@@ -57,7 +58,7 @@ import { LogoComponent } from './logo.component';
                   <div class="profile-head">
                     <strong>{{ auth.currentUser()?.fullName }}</strong>
                     <span class="muted">{{ auth.currentUser()?.email }}</span>
-                    <span class="mono" style="font-size: 0.7rem; color: #c4b5fd; margin-top: 0.25rem;">{{ auth.currentUser()?.role }}</span>
+                    <span class="mono" style="font-size: 0.7rem; color: var(--text-secondary); margin-top: 0.25rem;">{{ auth.currentUser()?.role }}</span>
                   </div>
                   <hr class="menu-sep" />
                   <a routerLink="/profile" role="menuitem" class="menu-item" (click)="closeMenus()">
@@ -96,6 +97,25 @@ import { LogoComponent } from './logo.component';
               <a routerLink="/register" class="btn btn-primary btn-sm">Register</a>
             </div>
           }
+
+          <button
+            type="button"
+            class="theme-toggle"
+            (click)="themeService.toggleTheme()"
+            [attr.aria-label]="themeService.isLight() ? 'Switch to dark mode' : 'Switch to light mode'"
+            [title]="themeService.isLight() ? 'Switch to dark mode' : 'Switch to light mode'"
+          >
+            @if (themeService.isLight()) {
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+              </svg>
+            } @else {
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="4"/>
+                <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>
+              </svg>
+            }
+          </button>
 
           <button
             type="button"
@@ -154,9 +174,31 @@ import { LogoComponent } from './logo.component';
       position: sticky;
       top: 0;
       z-index: 50;
-      background: rgba(11, 11, 16, 0.92);
-      backdrop-filter: blur(10px);
+      background: var(--navbar-bg);
       border-bottom: 1px solid var(--border);
+    }
+    .theme-toggle {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 34px;
+      height: 34px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+      padding: 0;
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+    .theme-toggle:hover {
+      background: var(--surface-hover);
+      border-color: var(--border-strong);
+      color: var(--accent);
+    }
+    :host-context([data-theme="light"]) .nav-badge {
+      background: var(--accent);
+      color: var(--on-accent);
     }
     .nav-inner {
       display: flex;
@@ -236,8 +278,8 @@ import { LogoComponent } from './logo.component';
       gap: 0.55rem;
       padding: 0.35rem 0.7rem 0.35rem 0.4rem;
       background: var(--surface);
-      border: 1px solid var(--border-strong);
-      border-radius: 999px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
       color: var(--text);
       cursor: pointer;
       font-family: var(--font-sans);
@@ -246,14 +288,15 @@ import { LogoComponent } from './logo.component';
     }
     .profile-trigger:hover {
       background: var(--surface-hover);
-      border-color: rgba(255, 255, 255, 0.28);
+      border-color: var(--border-strong);
     }
     .avatar-circle {
-      width: 28px;
-      height: 28px;
-      border-radius: 999px;
-      background: var(--accent-gradient);
-      color: #fff;
+      width: 26px;
+      height: 26px;
+      border-radius: 4px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      color: var(--text);
       font-size: 0.76rem;
       font-weight: 700;
       display: inline-flex;
@@ -320,7 +363,7 @@ import { LogoComponent } from './logo.component';
       color: var(--danger);
     }
     .menu-item.danger:hover {
-      background: rgba(248, 113, 113, 0.12);
+      background: var(--err-bg);
     }
     .mobile-toggle {
       display: none;
@@ -383,6 +426,7 @@ import { LogoComponent } from './logo.component';
 export class NavbarComponent implements OnDestroy {
   readonly auth = inject(AuthService);
   readonly adminService = inject(AdminService);
+  readonly themeService = inject(ThemeService);
   private readonly host = inject(ElementRef);
   private readonly router = inject(Router);
   private adminPollTimer: ReturnType<typeof setInterval> | null = null;

@@ -326,9 +326,9 @@ import { extractErrorMessage } from '../../core/utils/error.util';
     }
     .tag-pill {
       padding: 0.22rem 0.58rem;
-      border-radius: 5px;
-      background: rgba(11, 11, 16, 0.86);
-      border: 1px solid var(--border-strong);
+      border-radius: 4px;
+      background: var(--tag-bg);
+      border: 1px solid var(--border);
       color: var(--text);
       font-family: var(--font-mono);
       font-size: 0.67rem;
@@ -337,21 +337,21 @@ import { extractErrorMessage } from '../../core/utils/error.util';
       text-transform: uppercase;
     }
     .tag-pill[data-state="BOOKING_OPEN"] {
-      border-color: rgba(52, 211, 153, 0.5);
-      color: #6ee7b7;
+      border-color: var(--ok-border);
+      color: var(--ok-text);
     }
     .tag-pill[data-state="COMING_SOON"] {
-      border-color: rgba(139, 92, 246, 0.55);
-      color: #c4b5fd;
+      border-color: var(--border-strong);
+      color: var(--text-secondary);
     }
     .tag-pill[data-state="SOLD_OUT"],
     .tag-pill[data-state="PAST"] {
-      border-color: rgba(248, 113, 113, 0.5);
-      color: #fca5a5;
+      border-color: var(--err-border);
+      color: var(--err-text);
     }
     .tag-pill.urgency {
-      border-color: rgba(251, 191, 36, 0.6);
-      color: #fcd34d;
+      border-color: var(--warn-border);
+      color: var(--warn-text);
     }
     .feature-body {
       padding: 1.15rem 1.3rem;
@@ -448,7 +448,7 @@ import { extractErrorMessage } from '../../core/utils/error.util';
       color: var(--text-secondary);
     }
     .card-availability.warn {
-      color: #fcd34d;
+      color: var(--warn-text);
     }
     .empty-box {
       padding: 2rem;

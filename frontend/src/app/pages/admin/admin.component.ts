@@ -245,7 +245,7 @@ type AdminTab = 'overview' | 'hosts' | 'events' | 'bookings' | 'payments' | 'res
                             <div class="muted small">{{ hp.bio }}</div>
                           }
                           @if (hp.rejectionReason) {
-                            <div class="small" style="color: #fca5a5;">Rejected: {{ hp.rejectionReason }}</div>
+                            <div class="small" style="color: var(--err-text);">Rejected: {{ hp.rejectionReason }}</div>
                           }
                         </td>
                         <td>
@@ -335,7 +335,7 @@ type AdminTab = 'overview' | 'hosts' | 'events' | 'bookings' | 'payments' | 'res
                         <strong>#{{ ev.id }} {{ ev.name }}</strong>
                         <div class="muted small">{{ ev.category }} · {{ ev.venue }}{{ ev.city ? ', ' + ev.city : '' }}</div>
                         @if (ev.rejectionReason) {
-                          <div class="small" style="color: #fca5a5;">Rejected: {{ ev.rejectionReason }}</div>
+                          <div class="small" style="color: var(--err-text);">Rejected: {{ ev.rejectionReason }}</div>
                         }
                       </td>
                       <td>
@@ -629,7 +629,7 @@ type AdminTab = 'overview' | 'hosts' | 'events' | 'bookings' | 'payments' | 'res
                         <div class="mono small muted">{{ p.razorpayPaymentId }}</div>
                       }
                       @if (p.refundFailureReason || p.failureReason) {
-                        <div class="small" style="color: #fca5a5;">{{ p.refundFailureReason || p.failureReason }}</div>
+                        <div class="small" style="color: var(--err-text);">{{ p.refundFailureReason || p.failureReason }}</div>
                       }
                       @if (p.razorpayRefundId) {
                         <div class="small muted mono">Refund ID: {{ p.razorpayRefundId }}</div>
@@ -721,26 +721,26 @@ type AdminTab = 'overview' | 'hosts' | 'events' | 'bookings' | 'payments' | 'res
       display: inline-flex;
       align-items: center;
       gap: 0.45rem;
-      padding: 0.5rem 1rem;
-      border: 1px solid var(--border-strong);
+      padding: 0.48rem 1rem;
+      border: 1px solid var(--border);
       background: var(--surface);
       color: var(--text-secondary);
       font-family: var(--font-sans);
       font-weight: 600;
       font-size: 0.84rem;
       cursor: pointer;
-      border-radius: 8px;
+      border-radius: 6px;
     }
     .tab-btn.active {
       background: var(--accent);
-      color: #ffffff;
+      color: var(--on-accent);
       border-color: var(--accent);
     }
     .pill-count {
       padding: 0.1rem 0.45rem;
       border-radius: 999px;
-      background: rgba(251, 191, 36, 0.25);
-      color: #fcd34d;
+      background: var(--warn-bg);
+      color: var(--warn-text);
       font-size: 0.72rem;
     }
     .kpi-grid {
@@ -791,7 +791,7 @@ type AdminTab = 'overview' | 'hosts' | 'events' | 'bookings' | 'payments' | 'res
     .field input, .field select, .field textarea {
       width: 100%;
       padding: 0.62rem 0.8rem;
-      background: var(--bg-elevated);
+      background: var(--input-bg);
       border: 1px solid var(--border-strong);
       border-radius: 8px;
       color: var(--text);
@@ -810,7 +810,7 @@ type AdminTab = 'overview' | 'hosts' | 'events' | 'bookings' | 'payments' | 'res
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(5, 5, 10, 0.78);
+      background: var(--overlay-bg);
       display: flex;
       align-items: center;
       justify-content: center;

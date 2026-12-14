@@ -14,31 +14,31 @@ import { Component, input } from '@angular/core';
       font-weight: 500;
       letter-spacing: 0.06em;
       text-transform: uppercase;
-      border: 1px solid var(--border-strong);
-      border-radius: 6px;
-      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--neutral-border);
+      border-radius: 4px;
+      background: var(--neutral-bg);
       color: var(--text-secondary);
       white-space: nowrap;
     }
     .badge[data-tone="success"] {
-      border-color: rgba(52, 211, 153, 0.35);
-      color: #6ee7b7;
-      background: rgba(52, 211, 153, 0.12);
+      border-color: var(--ok-border);
+      color: var(--ok-text);
+      background: var(--ok-bg);
     }
     .badge[data-tone="accent"] {
-      border-color: rgba(139, 92, 246, 0.45);
-      color: #c4b5fd;
-      background: rgba(124, 58, 237, 0.16);
+      border-color: var(--accent-soft-border);
+      color: var(--accent);
+      background: var(--accent-soft-bg);
     }
     .badge[data-tone="warning"] {
-      border-color: rgba(251, 191, 36, 0.42);
-      color: #fcd34d;
-      background: rgba(251, 191, 36, 0.12);
+      border-color: var(--warn-border);
+      color: var(--warn-text);
+      background: var(--warn-bg);
     }
     .badge[data-tone="danger"] {
-      border-color: rgba(248, 113, 113, 0.4);
-      color: #fca5a5;
-      background: rgba(248, 113, 113, 0.12);
+      border-color: var(--err-border);
+      color: var(--err-text);
+      background: var(--err-bg);
     }
   `]
 })

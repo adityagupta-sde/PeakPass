@@ -195,15 +195,14 @@ import { extractErrorMessage } from '../../core/utils/error.util';
     .stub-wrap { max-width: 860px; }
     .ticket-stub {
       overflow: hidden;
-      border: 1px solid rgba(139, 92, 246, 0.36);
-      background: linear-gradient(180deg, rgba(24, 18, 42, 0.96) 0%, #12121b 100%);
-      box-shadow: 0 22px 48px rgba(0, 0, 0, 0.45);
+      border: 1px solid var(--border);
+      background: var(--surface);
     }
     .stub-banner {
       position: relative;
       height: 250px;
       border-bottom: 1px solid var(--border);
-      background: #171426;
+      background: var(--bg-elevated);
       overflow: hidden;
     }
     .stub-banner img {
@@ -216,7 +215,7 @@ import { extractErrorMessage } from '../../core/utils/error.util';
     .banner-scrim {
       position: absolute;
       inset: 0;
-      background: linear-gradient(180deg, rgba(12, 10, 22, 0.16) 0%, rgba(14, 12, 26, 0.88) 100%);
+      background: linear-gradient(180deg, rgba(17, 18, 20, 0.15) 0%, rgba(17, 18, 20, 0.88) 100%);
     }
     .banner-overlay {
       position: absolute;
@@ -227,11 +226,11 @@ import { extractErrorMessage } from '../../core/utils/error.util';
     .banner-overlay h2 {
       margin: 0.25rem 0 0.2rem;
       font-size: clamp(1.45rem, 2.6vw, 2rem);
-      color: #ffffff;
+      color: #E8E8E8;
     }
     .venue-line {
       margin: 0;
-      color: #ddd6fe;
+      color: var(--text-secondary);
       font-size: 0.92rem;
     }
     .stub-content {
@@ -247,7 +246,7 @@ import { extractErrorMessage } from '../../core/utils/error.util';
     .ref-heading {
       font-size: 1.45rem;
       margin: 0.25rem 0 0;
-      color: #f5f3ff;
+      color: var(--text);
     }
     .status-group {
       display: flex;
@@ -266,14 +265,14 @@ import { extractErrorMessage } from '../../core/utils/error.util';
       letter-spacing: 0.05em;
     }
     .entry-pill.valid, .entry-status-tag.valid {
-      background: rgba(16, 185, 129, 0.16);
-      border: 1px solid rgba(52, 211, 153, 0.45);
-      color: #6ee7b7;
+      background: var(--ok-bg);
+      border: 1px solid var(--ok-border);
+      color: var(--ok-text);
     }
     .entry-pill.used, .entry-status-tag.used {
-      background: rgba(245, 158, 11, 0.16);
-      border: 1px solid rgba(251, 191, 36, 0.42);
-      color: #fcd34d;
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      color: var(--warn-text);
     }
     .ticket-main-split {
       display: grid;
@@ -289,12 +288,12 @@ import { extractErrorMessage } from '../../core/utils/error.util';
     }
     .stub-grid p { margin: 0.3rem 0 0; }
     .amount-highlight {
-      color: #c4b5fd;
+      color: var(--text);
       font-weight: 700;
       font-size: 1.08rem;
     }
-    .text-valid { color: #6ee7b7; font-weight: 600; }
-    .text-used { color: #fcd34d; font-weight: 600; }
+    .text-valid { color: var(--ok-text); font-weight: 600; }
+    .text-used { color: var(--warn-text); font-weight: 600; }
     .qr-card {
       display: flex;
       flex-direction: column;
@@ -302,29 +301,29 @@ import { extractErrorMessage } from '../../core/utils/error.util';
       text-align: center;
       gap: 0.65rem;
       padding: 1.1rem;
-      border-radius: 14px;
-      background: rgba(139, 92, 246, 0.1);
-      border: 1px solid rgba(167, 139, 250, 0.35);
+      border-radius: 8px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
     }
     .qr-card.qr-used {
       opacity: 0.78;
-      border-color: rgba(251, 191, 36, 0.35);
+      border-color: var(--warn-border);
     }
     .qr-card.qr-invalid {
-      background: rgba(239, 68, 68, 0.08);
-      border-color: rgba(248, 113, 113, 0.35);
+      background: var(--err-bg);
+      border-color: var(--err-border);
     }
     .scan-label {
       font-family: var(--font-mono);
       font-size: 0.72rem;
       font-weight: 700;
       letter-spacing: 0.14em;
-      color: #ddd6fe;
+      color: var(--text);
     }
     .qr-frame {
       background: #ffffff;
       padding: 0.6rem;
-      border-radius: 10px;
+      border-radius: 6px;
       width: 176px;
       height: 176px;
       display: flex;
@@ -351,9 +350,9 @@ import { extractErrorMessage } from '../../core/utils/error.util';
     .entry-code-box {
       width: 100%;
       padding: 0.45rem 0.6rem;
-      border-radius: 8px;
-      background: rgba(15, 13, 28, 0.75);
-      border: 1px solid rgba(167, 139, 250, 0.28);
+      border-radius: 6px;
+      background: var(--bg);
+      border: 1px solid var(--border);
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -362,21 +361,21 @@ import { extractErrorMessage } from '../../core/utils/error.util';
     .entry-code-label {
       font-size: 0.65rem;
       letter-spacing: 0.12em;
-      color: #a78bfa;
+      color: var(--accent);
       font-family: var(--font-mono);
     }
     .entry-code-val {
       font-size: 0.96rem;
       letter-spacing: 0.08em;
-      color: #ffffff;
+      color: var(--text);
     }
     .copy-mini-btn {
       margin-top: 0.15rem;
       padding: 0.18rem 0.55rem;
-      border-radius: 6px;
-      border: 1px solid rgba(167, 139, 250, 0.35);
-      background: rgba(139, 92, 246, 0.16);
-      color: #ddd6fe;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text-secondary);
       font-size: 0.7rem;
       cursor: pointer;
     }
@@ -388,7 +387,7 @@ import { extractErrorMessage } from '../../core/utils/error.util';
     .ticket-footer {
       margin-top: 1.5rem;
       padding-top: 1.1rem;
-      border-top: 1px dashed rgba(167, 139, 250, 0.25);
+      border-top: 1px dashed var(--border);
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -471,16 +470,16 @@ export class BookingConfirmationComponent implements OnInit {
       const pageH = doc.internal.pageSize.getHeight();
 
       // Dark PeakPass background
-      doc.setFillColor(14, 14, 22);
+      doc.setFillColor(17, 18, 20);
       doc.rect(0, 0, pageW, pageH, 'F');
 
       // Card container
       const cardX = 14;
       const cardY = 14;
       const cardW = pageW - 28;
-      doc.setFillColor(22, 18, 38);
-      doc.setDrawColor(124, 58, 237);
-      doc.roundedRect(cardX, cardY, cardW, 250, 4, 4, 'FD');
+      doc.setFillColor(26, 28, 32);
+      doc.setDrawColor(48, 50, 56);
+      doc.roundedRect(cardX, cardY, cardW, 250, 3, 3, 'FD');
 
       // Event poster banner
       const bannerH = 68;
@@ -488,13 +487,13 @@ export class BookingConfirmationComponent implements OnInit {
       if (posterDataUrl) {
         doc.addImage(posterDataUrl, 'JPEG', cardX + 0.5, cardY + 0.5, cardW - 1, bannerH);
       } else {
-        doc.setFillColor(46, 26, 71);
+        doc.setFillColor(26, 28, 32);
         doc.rect(cardX + 0.5, cardY + 0.5, cardW - 1, bannerH, 'F');
       }
 
-      // Purple header strip below poster
+      // Header strip below poster
       let y = cardY + bannerH + 10;
-      doc.setTextColor(196, 181, 253);
+      doc.setTextColor(227, 75, 69);
       doc.setFontSize(9);
       doc.text('PEAKPASS DIGITAL ENTRY TICKET', cardX + 8, y);
 
@@ -520,7 +519,7 @@ export class BookingConfirmationComponent implements OnInit {
 
       // Divider
       y += 7;
-      doc.setDrawColor(67, 56, 92);
+      doc.setDrawColor(48, 50, 56);
       doc.line(cardX + 8, y, cardX + cardW - 8, y);
 
       // Booking details left column
@@ -540,10 +539,10 @@ export class BookingConfirmationComponent implements OnInit {
 
       let detailY = y;
       for (const [label, value] of rows) {
-        doc.setTextColor(167, 139, 250);
+        doc.setTextColor(161, 161, 170);
         doc.setFontSize(8);
         doc.text(label, col1X, detailY);
-        doc.setTextColor(248, 250, 252);
+        doc.setTextColor(232, 232, 232);
         doc.setFontSize(10.5);
         doc.text(value, col2X, detailY);
         detailY += 10;

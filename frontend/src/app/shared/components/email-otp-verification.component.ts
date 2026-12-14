@@ -106,19 +106,19 @@ import { extractErrorMessage } from '../../core/utils/error.util';
       border-radius: 4px;
       font-family: var(--font-mono);
       font-size: 0.72rem;
-      background: rgba(251, 191, 36, 0.12);
-      border: 1px solid rgba(251, 191, 36, 0.38);
-      color: #fcd34d;
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      color: var(--warn-text);
     }
     .otp-pill.sent {
-      background: rgba(124, 58, 237, 0.16);
-      border-color: rgba(167, 139, 250, 0.45);
-      color: #ddd6fe;
+      background: var(--err-bg);
+      border-color: var(--err-border);
+      color: var(--err-text);
     }
     .otp-pill.verified {
-      background: rgba(52, 211, 153, 0.12);
-      border-color: rgba(52, 211, 153, 0.35);
-      color: #6ee7b7;
+      background: var(--ok-bg);
+      border-color: var(--ok-border);
+      color: var(--ok-text);
     }
     .send-row {
       display: flex;

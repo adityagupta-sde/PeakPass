@@ -1,9 +1,10 @@
 package com.peakpass.service;
 
-import com.peakpass.config.RazorpayProperties;
-import com.peakpass.exception.InvalidBookingRequestException;
-import com.peakpass.exception.PaymentGatewayException;
-import lombok.extern.slf4j.Slf4j;
+import java.math.BigDecimal;
+import java.nio.charset.StandardCharsets;
+import java.util.Base64;
+import java.util.Map;
+
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Profile;
@@ -14,10 +15,11 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
 
-import java.math.BigDecimal;
-import java.nio.charset.StandardCharsets;
-import java.util.Base64;
-import java.util.Map;
+import com.peakpass.config.RazorpayProperties;
+import com.peakpass.exception.InvalidBookingRequestException;
+import com.peakpass.exception.PaymentGatewayException;
+
+import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
 @Service
@@ -62,7 +64,8 @@ public class HttpRazorpayGateway implements RazorpayGateway {
                     .contentType(MediaType.APPLICATION_JSON)
                     .body(body)
                     .retrieve()
-                    .body(new ParameterizedTypeReference<>() {});
+                    .body(new ParameterizedTypeReference<>() {
+                    });
 
             if (response == null || response.get("id") == null || response.get("amount") == null) {
                 throw new PaymentGatewayException("Razorpay order creation returned empty response");
@@ -98,7 +101,8 @@ public class HttpRazorpayGateway implements RazorpayGateway {
                     .contentType(MediaType.APPLICATION_JSON)
                     .body(body)
                     .retrieve()
-                    .body(new ParameterizedTypeReference<>() {});
+                    .body(new ParameterizedTypeReference<>() {
+                    });
 
             if (response == null || response.get("id") == null) {
                 throw new PaymentGatewayException("Razorpay refund returned empty response");
