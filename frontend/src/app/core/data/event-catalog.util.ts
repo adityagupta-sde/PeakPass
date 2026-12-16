@@ -310,6 +310,7 @@ export function hydrateCachedEvents(raw: unknown): EventSummary[] | null {
     )
     .map((ev) => ({
       ...ev,
+      status: ev.status ?? 'ACTIVE',
       bannerUrl: resolveLocalCatalogImage(ev.name, null) ?? ev.bannerUrl,
       startingPrice: null,
       totalCapacity: 0,
@@ -321,5 +322,8 @@ export function hydrateCachedEvents(raw: unknown): EventSummary[] | null {
       isFallback: false,
       isCached: true
     }));
-  return hydrated.length > 0 ? hydrated : null;
+  const hasUpcoming = hydrated.some(
+    (ev) => ev.status === 'ACTIVE' && ev.bookingState !== 'PAST' && ev.bookingState !== 'CANCELLED'
+  );
+  return hasUpcoming ? hydrated : null;
 }

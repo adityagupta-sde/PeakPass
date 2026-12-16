@@ -49,12 +49,14 @@ export class EventService {
         delay: (err: unknown) => (this.isTransientWakeupError(err) ? timer(3500) : throwError(() => err))
       }),
       tap((liveList) => {
-        this.events.set(liveList);
+        if (Array.isArray(liveList) && liveList.length > 0) {
+          this.events.set(liveList);
+          this.writeCache(liveList);
+        }
         this.liveLoaded.set(true);
         this.dataSource.set('live');
         this.syncError.set(null);
         this.lastSyncedAt = Date.now();
-        this.writeCache(liveList);
       }),
       catchError((err: unknown) => {
         this.syncError.set(extractErrorMessage(err));
