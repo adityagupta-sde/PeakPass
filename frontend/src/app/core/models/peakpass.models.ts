@@ -92,6 +92,8 @@ export interface EventSummary {
   urgencyTag: string | null;
   createdAt: string;
   updatedAt: string;
+  isFallback?: boolean;
+  isCached?: boolean;
 }
 
 export interface EventDetails {

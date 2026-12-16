@@ -1,13 +1,19 @@
-import { Component, OnDestroy, OnInit, inject, signal } from '@angular/core';
-import { CurrencyPipe, DatePipe } from '@angular/common';
+import { Component, OnDestroy, OnInit, computed, inject, signal } from '@angular/core';
+import { CurrencyPipe, DatePipe, Location } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { catchError, forkJoin, of, switchMap } from 'rxjs';
 import { EventService } from '../../core/services/event.service';
 import { ReservationService } from '../../core/services/reservation.service';
 import { AuthService } from '../../core/services/auth.service';
-import { EventDetails, InventoryAvailability, RedisAvailability } from '../../core/models/peakpass.models';
+import { EventDetails, EventSummary, InventoryAvailability, RedisAvailability } from '../../core/models/peakpass.models';
 import { StatusBadgeComponent } from '../../shared/components/status-badge.component';
-import { displayCategory, resolveEventPoster } from '../../core/data/event-catalog.util';
+import {
+  displayCategory,
+  fallbackPosterPlaceholder,
+  resolveEventPoster,
+  resolveLocalCatalogImage
+} from '../../core/data/event-catalog.util';
 import { extractErrorMessage } from '../../core/utils/error.util';
 
 @Component({
@@ -19,48 +25,63 @@ import { extractErrorMessage } from '../../core/utils/error.util';
       <div class="container">
         <a routerLink="/events" class="back-link">← Back to Explore Events</a>
 
-        @if (loading()) {
-          <div class="skeleton-card" style="height: 360px;">
-            <div class="skeleton-block" style="height: 100%;"></div>
-          </div>
-        } @else if (error()) {
-          <div class="alert alert-error">{{ error() }}</div>
-        } @else if (event(); as ev) {
+        @if (displayHeader(); as header) {
           <div class="hero-banner card">
             <div class="banner-media">
               <img
-                [src]="posterUrl(ev)"
-                [alt]="ev.name"
-                (error)="onPosterError($event, ev)" />
+                [src]="posterUrl(header)"
+                [alt]="header.name"
+                fetchpriority="high"
+                decoding="async"
+                (error)="onPosterError($event, header)" />
               <div class="banner-scrim"></div>
             </div>
             <div class="banner-content">
               <div class="banner-meta">
-                <span class="eyebrow">{{ categoryLabel(ev) }}</span>
+                <span class="eyebrow">{{ categoryLabel(header) }}</span>
                 <div class="tag-group">
-                  <app-status-badge [status]="ev.primaryTag" />
-                  @if (ev.urgencyTag) {
-                    <app-status-badge [status]="ev.urgencyTag" />
+                  <app-status-badge [status]="liveVerified() ? header.primaryTag : 'SYNCING'" />
+                  @if (liveVerified() && header.urgencyTag) {
+                    <app-status-badge [status]="header.urgencyTag" />
                   }
                 </div>
               </div>
-              <h1>{{ ev.name }}</h1>
+              <h1>{{ header.name }}</h1>
               <div class="event-facts">
-                <span>{{ ev.venue }}{{ ev.city ? ', ' + ev.city : '' }}</span>
+                <span>{{ header.venue }}{{ header.city ? ', ' + header.city : '' }}</span>
                 <span aria-hidden="true">·</span>
-                <span class="mono">{{ ev.eventDate | date: 'EEEE, MMMM d, y · HH:mm' }}</span>
-                @if (ev.hostName) {
+                <span class="mono">{{ header.eventDate | date: 'EEEE, MMMM d, y · HH:mm' }}</span>
+                @if (header.hostName) {
                   <span aria-hidden="true">·</span>
-                  <span>Hosted by {{ ev.hostName }}</span>
+                  <span>Hosted by {{ header.hostName }}</span>
                 }
                 <span aria-hidden="true">·</span>
-                <span class="mono">{{ totalLiveAvailable(ev) }} / {{ ev.totalCapacity }} tickets left</span>
+                @if (liveVerified() && event(); as liveEv) {
+                  <span class="mono">{{ totalLiveAvailable(liveEv) }} / {{ liveEv.totalCapacity }} tickets left</span>
+                } @else {
+                  <span class="mono">Verifying live availability…</span>
+                }
               </div>
-              @if (ev.description) {
-                <p class="desc">{{ ev.description }}</p>
+              @if (header.description) {
+                <p class="desc">{{ header.description }}</p>
               }
             </div>
           </div>
+        }
+
+        @if (!liveVerified() && error()) {
+          <div class="alert alert-error" style="display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap;">
+            <span>{{ error() }} Live booking is paused until availability is verified from the server.</span>
+            <button type="button" class="btn btn-primary btn-sm" (click)="retryLoadDetails()">Retry Live Availability</button>
+          </div>
+        } @else if (!liveVerified()) {
+          <div class="card empty-box">
+            <strong style="display: block; margin-bottom: 0.35rem;">Connecting to booking server…</strong>
+            <span class="muted">Waking up backend service to load live ticket pricing and seat availability.</span>
+            <div class="skeleton-block" style="height: 16px; width: 55%; margin-top: 1rem; border-radius: 4px;"></div>
+            <div class="skeleton-block" style="height: 16px; width: 38%; margin-top: 0.55rem; border-radius: 4px;"></div>
+          </div>
+        } @else if (event(); as ev) {
 
           <div class="booking-layout">
             <div class="tiers-col">
@@ -605,12 +626,16 @@ import { extractErrorMessage } from '../../core/utils/error.util';
 export class EventDetailsComponent implements OnInit, OnDestroy {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
+  private readonly location = inject(Location);
   private readonly eventService = inject(EventService);
   private readonly reservationService = inject(ReservationService);
   readonly auth = inject(AuthService);
 
   readonly Math = Math;
+  readonly previewEvent = signal<EventSummary | null>(null);
   readonly event = signal<EventDetails | null>(null);
+  readonly displayHeader = computed(() => this.event() ?? this.previewEvent());
+  readonly liveVerified = signal(false);
   readonly selectedTier = signal<InventoryAvailability | null>(null);
   readonly liveTiers = signal<Record<number, InventoryAvailability>>({});
   readonly redisLive = signal<Record<number, RedisAvailability>>({});
@@ -623,14 +648,33 @@ export class EventDetailsComponent implements OnInit, OnDestroy {
   readonly waitTargetQuantity = signal(1);
   readonly waitReadyAvailable = signal(false);
   quantity = 1;
+  private routeEventId = 0;
   private pendingIdempotencyKey = '';
   private waitTimer: ReturnType<typeof setInterval> | null = null;
 
   ngOnInit(): void {
-    const id = Number(this.route.snapshot.paramMap.get('id'));
-    this.eventService.getEventDetails(id).subscribe({
+    this.routeEventId = Number(this.route.snapshot.paramMap.get('id'));
+    this.previewEvent.set(this.eventService.findPreviewEvent(this.routeEventId));
+    this.loadEventDetails();
+  }
+
+  retryLoadDetails(): void {
+    this.loadEventDetails();
+  }
+
+  private loadEventDetails(): void {
+    const id = this.routeEventId;
+    this.loading.set(true);
+    this.liveVerified.set(false);
+    this.error.set(null);
+    this.eventService.resolveEventDetailsWithWakeup(id).subscribe({
       next: (details) => {
+        if (id < 0 && details.id > 0) {
+          this.routeEventId = details.id;
+          this.location.replaceState(`/events/${details.id}`);
+        }
         this.event.set(details);
+        this.liveVerified.set(true);
         const tierMap: Record<number, InventoryAvailability> = {};
         for (const t of details.inventories) {
           tierMap[t.ticketTypeId] = t;
@@ -784,27 +828,36 @@ export class EventDetailsComponent implements OnInit, OnDestroy {
     return ev.inventories.reduce((sum, tier) => sum + Math.max(0, this.liveAvailableFor(tier)), 0);
   }
 
-  posterUrl(ev: EventDetails): string {
+  posterUrl(ev: Pick<EventSummary, 'name' | 'category' | 'bannerUrl'>): string {
     return resolveEventPoster(ev.name, ev.category, ev.bannerUrl);
   }
 
-  categoryLabel(ev: EventDetails): string {
+  categoryLabel(ev: Pick<EventSummary, 'name' | 'category'>): string {
     return displayCategory(ev);
   }
 
-  onPosterError(event: Event, ev: EventDetails): void {
+  onPosterError(event: Event, ev: Pick<EventSummary, 'name' | 'category'>): void {
     const img = event.target as HTMLImageElement;
-    const fallback = resolveEventPoster(ev.name, ev.category, null);
-    if (!img.src.endsWith(fallback)) {
-      img.src = fallback;
+    if (img.dataset['fallbackApplied'] === '2') {
+      return;
     }
+    if (img.dataset['fallbackApplied'] !== '1') {
+      const localFallback = resolveLocalCatalogImage(ev.name, ev.category);
+      if (localFallback && !img.src.endsWith(localFallback)) {
+        img.dataset['fallbackApplied'] = '1';
+        img.src = localFallback;
+        return;
+      }
+    }
+    img.dataset['fallbackApplied'] = '2';
+    img.src = fallbackPosterPlaceholder();
   }
 
   reserveTickets(): void {
     const ev = this.event();
     const tier = this.selectedTier();
     const user = this.auth.currentUser();
-    if (!ev || !tier || !user) return;
+    if (this.reserving() || !this.liveVerified() || !ev || !tier || !user) return;
 
     if (!Number.isInteger(this.quantity) || this.quantity < 1) {
       this.reserveError.set('Please choose at least 1 ticket.');
@@ -818,19 +871,47 @@ export class EventDetailsComponent implements OnInit, OnDestroy {
     this.reserving.set(true);
     this.reserveError.set(null);
 
-    this.reservationService
-      .reserve(
-        {
-          userId: user.id,
-          eventId: ev.id,
-          ticketTypeId: tier.ticketTypeId,
-          quantity: this.quantity
-        },
-        this.pendingIdempotencyKey
+    forkJoin({
+      tiers: this.eventService.getEventAvailability(ev.id),
+      redis: this.reservationService.getRedisAvailability(ev.id, tier.ticketTypeId).pipe(
+        catchError(() => of(null))
+      )
+    })
+      .pipe(
+        switchMap(({ tiers, redis }) => {
+          const map: Record<number, InventoryAvailability> = {};
+          for (const item of tiers) {
+            map[item.ticketTypeId] = item;
+          }
+          this.liveTiers.set(map);
+          if (redis) {
+            this.redisLive.update((curr) => ({ ...curr, [tier.ticketTypeId]: redis }));
+          }
+
+          if (this.liveAvailableFor(tier) < this.quantity) {
+            return of(null);
+          }
+
+          return this.reservationService.reserve(
+            {
+              userId: user.id,
+              eventId: ev.id,
+              ticketTypeId: tier.ticketTypeId,
+              quantity: this.quantity
+            },
+            this.pendingIdempotencyKey
+          );
+        })
       )
       .subscribe({
         next: (res) => {
           this.reserving.set(false);
+          if (!res) {
+            this.quantityAdjustedNotice.set(null);
+            this.pendingIdempotencyKey = crypto.randomUUID();
+            return;
+          }
+          this.eventService.invalidateCache();
           this.router.navigate(['/checkout', res.reservationId]);
         },
         error: (err) => {

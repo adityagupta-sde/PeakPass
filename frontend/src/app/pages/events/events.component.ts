@@ -7,9 +7,10 @@ import { EventSummary } from '../../core/models/peakpass.models';
 import {
   PEAKPASS_CATEGORIES,
   displayCategory,
-  resolveEventPoster
+  fallbackPosterPlaceholder,
+  resolveEventPoster,
+  resolveLocalCatalogImage
 } from '../../core/data/event-catalog.util';
-import { extractErrorMessage } from '../../core/utils/error.util';
 
 @Component({
   selector: 'app-events',
@@ -74,25 +75,18 @@ import { extractErrorMessage } from '../../core/utils/error.util';
           }
         </div>
 
-        @if (error()) {
-          <div class="alert alert-error">{{ error() }}</div>
+        @if (syncError() && !liveLoaded()) {
+          <div class="alert sync-notice">
+            <span>Server is waking up ({{ syncError() }}). Showing local event catalog until live data responds.</span>
+            <button type="button" class="btn btn-sm" (click)="retrySync()">Retry Sync</button>
+          </div>
+        } @else if (syncing() && !liveLoaded()) {
+          <div class="sync-strip mono">
+            Connecting to booking server for live ticket pricing &amp; seat availability…
+          </div>
         }
 
-        @if (loading()) {
-          <div class="event-grid">
-            @for (n of [1, 2, 3, 4]; track n) {
-              <div class="skeleton-card">
-                <div class="skeleton-block" style="height: 205px;"></div>
-                <div style="padding: 1.2rem;">
-                  <div class="skeleton-block" style="height: 14px; width: 42%; border-radius: 4px;"></div>
-                  <div class="skeleton-block" style="height: 22px; width: 76%; margin-top: 0.7rem; border-radius: 4px;"></div>
-                  <div class="skeleton-block" style="height: 14px; width: 58%; margin-top: 0.6rem; border-radius: 4px;"></div>
-                </div>
-              </div>
-            }
-          </div>
-        } @else {
-          @if (upcomingEvents().length > 0) {
+        @if (upcomingEvents().length > 0) {
             <div class="block-head">
               <h2>Upcoming Events</h2>
               <span class="mono count-chip">{{ upcomingEvents().length }} upcoming</span>
@@ -105,6 +99,7 @@ import { extractErrorMessage } from '../../core/utils/error.util';
                     <img
                       [src]="posterFor(event)"
                       [alt]="event.name"
+                      decoding="async"
                       (error)="onPosterError($event, event.name, event.category)" />
                     <div class="tag-strip">
                       <span class="tag-pill" [attr.data-state]="event.bookingState">{{ event.primaryTag }}</span>
@@ -124,7 +119,9 @@ import { extractErrorMessage } from '../../core/utils/error.util';
                     <p class="venue">{{ event.venue }}{{ event.city ? ', ' + event.city : '' }}</p>
                     <div class="card-foot">
                       <span class="mono price">
-                        @if (event.startingPrice !== null) {
+                        @if (event.isFallback || event.isCached) {
+                          Syncing Price
+                        } @else if (event.startingPrice !== null) {
                           From {{ event.startingPrice | currency: 'INR' : 'symbol' : '1.0-0' }}
                         } @else {
                           Tickets TBA
@@ -160,6 +157,7 @@ import { extractErrorMessage } from '../../core/utils/error.util';
                     <img
                       [src]="posterFor(event)"
                       [alt]="event.name"
+                      decoding="async"
                       (error)="onPosterError($event, event.name, event.category)" />
                     <div class="tag-strip">
                       <span class="tag-pill" [attr.data-state]="event.bookingState">{{ event.primaryTag }}</span>
@@ -191,7 +189,6 @@ import { extractErrorMessage } from '../../core/utils/error.util';
               <button type="button" class="btn btn-primary" (click)="clearFilters()">Show All Events</button>
             </div>
           }
-        }
       </div>
     </section>
   `,
@@ -346,6 +343,19 @@ import { extractErrorMessage } from '../../core/utils/error.util';
     }
     .empty h3 { margin-bottom: 0.4rem; }
     .empty p { margin: 0 0 1.25rem; }
+    .sync-strip {
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      margin-bottom: 1rem;
+    }
+    .sync-notice {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      margin-bottom: 1.1rem;
+    }
   `]
 })
 export class EventsComponent implements OnInit {
@@ -354,9 +364,10 @@ export class EventsComponent implements OnInit {
   private readonly router = inject(Router);
 
   readonly categories = PEAKPASS_CATEGORIES;
-  readonly rawEvents = signal<EventSummary[]>([]);
-  readonly loading = signal(true);
-  readonly error = signal<string | null>(null);
+  readonly rawEvents = this.eventService.events;
+  readonly syncing = this.eventService.syncing;
+  readonly liveLoaded = this.eventService.liveLoaded;
+  readonly syncError = this.eventService.syncError;
 
   search = '';
   category = '';
@@ -395,13 +406,17 @@ export class EventsComponent implements OnInit {
   );
 
   ngOnInit(): void {
+    this.eventService.ensureEventsLoaded().subscribe({ error: () => {} });
     this.route.queryParamMap.subscribe((params) => {
       this.search = params.get('search') ?? '';
       this.category = params.get('category') ?? '';
       this.activeSearch.set(this.search);
       this.activeCategory.set(this.category);
-      this.loadEvents();
     });
+  }
+
+  retrySync(): void {
+    this.eventService.ensureEventsLoaded(true).subscribe({ error: () => {} });
   }
 
   selectCategory(cat: string): void {
@@ -431,6 +446,9 @@ export class EventsComponent implements OnInit {
   }
 
   availabilitySummary(event: EventSummary): string {
+    if (event.isFallback || event.isCached) {
+      return 'Checking live availability…';
+    }
     if (event.totalCapacity <= 0) {
       return 'Tickets TBA';
     }
@@ -445,24 +463,18 @@ export class EventsComponent implements OnInit {
 
   onPosterError(event: Event, name: string, category?: string | null): void {
     const img = event.target as HTMLImageElement;
-    const fallback = resolveEventPoster(name, category, null);
-    if (!img.src.endsWith(fallback)) {
-      img.src = fallback;
+    if (img.dataset['fallbackApplied'] === '2') {
+      return;
     }
-  }
-
-  private loadEvents(): void {
-    this.loading.set(true);
-    this.error.set(null);
-    this.eventService.getEvents().subscribe({
-      next: (list) => {
-        this.rawEvents.set(list);
-        this.loading.set(false);
-      },
-      error: (err) => {
-        this.error.set(extractErrorMessage(err));
-        this.loading.set(false);
+    if (img.dataset['fallbackApplied'] !== '1') {
+      const localFallback = resolveLocalCatalogImage(name, category);
+      if (localFallback && !img.src.endsWith(localFallback)) {
+        img.dataset['fallbackApplied'] = '1';
+        img.src = localFallback;
+        return;
       }
-    });
+    }
+    img.dataset['fallbackApplied'] = '2';
+    img.src = fallbackPosterPlaceholder();
   }
 }

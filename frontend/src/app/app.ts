@@ -1,5 +1,6 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
+import { EventService } from './core/services/event.service';
 import { FooterComponent } from './shared/components/footer.component';
 import { NavbarComponent } from './shared/components/navbar.component';
 
@@ -15,4 +16,10 @@ import { NavbarComponent } from './shared/components/navbar.component';
     <app-footer />
   `
 })
-export class App {}
+export class App {
+  private readonly eventService = inject(EventService);
+
+  constructor() {
+    this.eventService.warmUpEvents();
+  }
+}
