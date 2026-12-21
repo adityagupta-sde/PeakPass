@@ -2,6 +2,8 @@
 
 Full-stack event ticket booking platform built with Java 25, Spring Boot 4, Angular 21, MySQL, Redis, and Razorpay.
 
+🌐 **Live Demo:** [https://peakpass.vercel.app/](https://peakpass.vercel.app/)
+
 ## Overview
 
 PeakPass handles high-concurrency event ticket reservations, online checkout, and entry pass verification. Customers browse events, reserve tickets under a temporary hold, pay via Razorpay, and receive verified QR/PDF tickets. Approved hosts create, edit, and manage events and ticket tiers, while administrators oversee host approvals, event publishing, revenue share, and platform operations.
