@@ -154,6 +154,39 @@ const FALLBACK_EVENT_SEEDS: Array<{
     category: 'Festivals',
     bannerUrl: '/images/events/indie-festival.webp',
     featured: true
+  },
+  {
+    id: -12,
+    name: 'MIDNIGHT VOLTAGE 2027',
+    description: 'Experience an electrifying EDM festival featuring DJ performances, electronic music, spectacular laser shows and immersive stage production.',
+    venue: 'India Expo Centre',
+    city: 'Greater Noida',
+    eventDate: '2027-02-27T19:00:00',
+    category: 'Music Concerts',
+    bannerUrl: '/images/events/midnight-voltage-2027.jpg',
+    featured: true
+  },
+  {
+    id: -13,
+    name: 'COMICVERSE INDIA 2027',
+    description: 'Enter the world of anime, comics and gaming with cosplay competitions, gaming tournaments, character showcases and fan experiences.',
+    venue: 'Yashobhoomi',
+    city: 'New Delhi',
+    eventDate: '2027-03-21T11:00:00',
+    category: 'Live Shows',
+    bannerUrl: '/images/events/comicverse-india-2027.jpg',
+    featured: true
+  },
+  {
+    id: -14,
+    name: 'BITE & BEATS 2027',
+    description: 'A lively night carnival combining India\'s favourite street foods, live music, food challenges and entertainment.',
+    venue: 'Noida Stadium',
+    city: 'Noida',
+    eventDate: '2027-04-17T17:00:00',
+    category: 'Festivals',
+    bannerUrl: '/images/events/bite-and-beats-2027.jpg',
+    featured: true
   }
 ];
 
@@ -171,6 +204,9 @@ export function matchLocalImageByName(name?: string | null): string | null {
   if (n.includes('comedy')) return '/images/events/comedy-night.webp';
   if (n.includes('indie')) return '/images/events/indie-festival.webp';
   if (n.includes('peakpass')) return '/images/events/peakpass-live.webp';
+  if (n.includes('midnight voltage')) return '/images/events/midnight-voltage-2027.jpg';
+  if (n.includes('comicverse')) return '/images/events/comicverse-india-2027.jpg';
+  if (n.includes('bite & beats') || n.includes('bite and beats')) return '/images/events/bite-and-beats-2027.jpg';
   return null;
 }
 

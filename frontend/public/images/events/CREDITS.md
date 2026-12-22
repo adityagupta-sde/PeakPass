@@ -15,3 +15,6 @@ All event photographs in `frontend/public/images/events/` are genuine photograph
 | `diwali-celebration.jpg` | Diwali Celebration | `File:Diwali celebration India.jpg` | Keval Tank | CC BY-SA 4.0 |
 | `comedy-night.webp` | Stand-up Comedy Night | `File:Stand-up comedy - Stage.jpg` | Carlos Delgado | CC BY-SA 3.0 |
 | `indie-festival.webp` | Live Indie Music Festival | `File:Crowd, Austin City Limits Music Festival 2015-3368 (29096782354).jpg` | Anna Hanks | CC BY 2.0 |
+| `midnight-voltage-2027.jpg` | MIDNIGHT VOLTAGE 2027 | `File:EDC Mainstage 2018.jpg` | DiegoVigueras | CC BY-SA 4.0 |
+| `comicverse-india-2027.jpg` | COMICVERSE INDIA 2027 | `File:Puella Magi Madoka Magica, Comic Con 2024 A74205820241102.jpg` | Rjcastillo | CC BY-SA 4.0 |
+| `bite-and-beats-2027.jpg` | BITE & BEATS 2027 | `File:DSCF0642 Evening buzz at a colorful outdoor night market - lights food stalls and crowds enjoying the lively atmosphere.jpg` | PattayaPatrol | CC BY-SA 4.0 |
